@@ -1,8 +1,73 @@
-# MiniMote — Backend AI Meeting Summarization & Task Engine
+# MiniMote — AI-Powered Meeting Summarization & Task Management System
 
-**IGNITE 2026 — Problem Statement 10** (Backend-Only Web Application, powered by **Google Gemini 4 Hydrogen `gemini-4-hydrogen`**).
+**IGNITE 2026 — Problem Statement 10** (Full-Stack Web Application: **React 19 + TypeScript + Tailwind CSS v4 SPA** + **FastAPI** Backend powered by **Google Gemini `gemini-3.5-flash`** with automatic **`gemini-3.5-flash-lite`** failover).
 
-No frontend UI is included in this deliverable. This service provides a clean, API-first backend with OpenAPI docs (`/docs`), workspace-scoped access control, Pixel-Recorder-style segmented transcripts with immutable revisions, deterministic quote grounding, conditional to-do extraction, human-in-the-loop audit trails, ephemeral audio deletion, and pluggable downstream task exporters.
+Minimote provides a Warm Espresso web interface (`Landing`, `Dashboard`, `Analyze`, `Meeting Detail`, `Tasks`, `Sessions`, and the bottom-right **`Relation`** live mic pill) served directly by a workspace-scoped FastAPI backend with OpenAPI docs (`/docs`), immutable transcript revisions, deterministic quote grounding, conditional draft-task extraction, human-in-the-loop audit trails, ephemeral audio deletion, summary TTS playback, Google Calendar auto-sync, and pluggable downstream task exporters.
+
+## System Design
+
+```mermaid
+flowchart TB
+    subgraph Client["Client Surfaces"]
+        SPA["React 19 SPA (Warm Espresso UI)<br/>Landing · Dashboard · Analyze · Detail · Tasks · Sessions"]
+        Relation["Relation Live Mic Widget<br/>Web Speech API + MediaRecorder + Mic Level Meter"]
+        TTS["Summary Speech Synthesis<br/>Browser Web Speech TTS"]
+        Hotkey["Windows Hotkey Launcher<br/>Ctrl+Shift+M Win32 Daemon & CLI"]
+    end
+
+    subgraph API["FastAPI Server (Port 8000)"]
+        StaticSPA["Static SPA Host (frontend/dist at /)"]
+        CompatAPI["Frontend Compat API (/api/*)<br/>/health · /analyze · /transcribe · /followup"]
+        CoreAPI["Workspace API (/api/v1/*)<br/>meetings · intelligence · tasks · stream · exports"]
+        SecLog["security.py (Workspace & API Key)<br/>logging_config.py (PII-Redacted JSONL)"]
+    end
+
+    subgraph Services["Core Domain & AI Services"]
+        Parser["transcript_parser.py<br/>JSON · AMI Text · Raw Tenglish"]
+        LiveSvc["live_stream_service.py<br/>WS & HTTP Chunk Ingestion"]
+        GemSvc["gemini_service.py<br/>gemini-3.5-flash -> gemini-3.5-flash-lite failover"]
+        Ground["grounding.py<br/>Quote Overlap · Owner/Deadline Ambiguity Guards"]
+        ExportSvc["export_service.py<br/>JSON · Markdown · CSV · iCal · Webhook"]
+    end
+
+    subgraph Storage["Persistence, Privacy & External Sync"]
+        DB[("SQLite WAL / Postgres<br/>8 Normalized SQLAlchemy Tables")]
+        TempAudio["Scoped Ephemeral Temp Dir<br/>Deleted in finally block"]
+        GCal["Google Calendar Sync<br/>Auto-Sync Links & .ics Export"]
+        OptASR["Optional Plug-in ASR/Diarizer<br/>Whisper HTTP + pyannote HTTP"]
+    end
+
+    SPA --> CompatAPI
+    SPA --> CoreAPI
+    SPA --> TTS
+    SPA --> GCal
+    Relation -->|"Live Speech + Audio Backup / Enter -> Editor"| CompatAPI
+    Hotkey -->|"WS /stream & HTTP /audio"| CoreAPI
+    StaticSPA -.->|"Serves built bundle"| SPA
+
+    CompatAPI --> SecLog
+    CoreAPI --> SecLog
+
+    CompatAPI --> GemSvc
+    CompatAPI --> Parser
+    CompatAPI --> TempAudio
+
+    CoreAPI --> Parser
+    CoreAPI --> LiveSvc
+    CoreAPI --> GemSvc
+    CoreAPI --> ExportSvc
+
+    LiveSvc --> TempAudio
+    TempAudio --> GemSvc
+    TempAudio -.-> OptASR
+
+    GemSvc --> Ground
+    Ground --> DB
+    Parser --> DB
+    ExportSvc --> GCal
+```
+
+For the meeting lifecycle state machine and the `Relation` live mic sequence diagram, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Documentation & Engineering Justification Suite
 - [Architecture Overview](docs/ARCHITECTURE.md) — Data flow, state machine, tenant scoping, grounding verifier, and privacy lifecycle.
@@ -35,7 +100,14 @@ cd e:\Projects\MiniMote\backend
 e:\Projects\MiniMote\backend\.venv\Scripts\python.exe -m pytest e:\Projects\MiniMote\backend\tests -v
 ```
 
-## Web Frontend (Nothing-Inspired Industrial Console)
+## Web Frontend (Warm Espresso Design System)
+
+Built with **React 19 + TypeScript + Vite + Tailwind CSS v4** (`Plus Jakarta Sans`, `DotGothic16`, `IBM Plex Mono`, `Noto Sans Telugu`). Key views and capabilities:
+- **Dashboard & Analyze**: Recent meetings overview and recorded/text meeting analysis.
+- **Meeting Detail**: Segmented transcript editor, grounded summary, decisions, and **Summary Speech Synthesis** (`Listen` / `Stop`).
+- **Tasks & Google Calendar**: Draft task review workflow with **Google Calendar link & auto-sync** modal and `.ics` export.
+- **Sessions**: Previous recorded meetings, decisions, and searchable session memory.
+- **`Relation` Live Mic Pill**: Tablet-shaped bottom-right mic widget combining Browser Web Speech API, parallel Gemini audio backup, and a live mic level meter — press **`Enter`** while recording to auto-open the updated Transcript Editor.
 
 See [Frontend Design System](docs/FRONTEND_DESIGN_SYSTEM.md) and [ADR 0006](docs/adr/0006-nothing-industrial-frontend-architecture.md).
 
@@ -95,7 +167,7 @@ All `/api/v1/*` routes support `X-Workspace-Id` (tenant isolation) and `X-User-I
 | `PATCH` | `/api/v1/meetings/{id}/segments/{seg_id}` | Patch a single segment (creates new immutable revision) |
 | `PATCH` | `/api/v1/meetings/{id}/speakers/rename` | Global speaker rename across transcript revision, participant, and active task owners |
 | `GET` | `/api/v1/meetings/{id}/revisions` | Retrieve immutable transcript revision history |
-| `POST` | `/api/v1/meetings/{id}/summarize` | Run `gemini-4-hydrogen` analysis (executive summary, decisions, conditional grounded draft tasks) |
+| `POST` | `/api/v1/meetings/{id}/summarize` | Run `gemini-3.5-flash` (with `gemini-3.5-flash-lite` failover) analysis (executive summary, decisions, conditional grounded draft tasks) |
 | `POST` | `/api/v1/meetings/{id}/reanalyze` | Re-run analysis after transcript edits (preserves confirmed tasks, supersedes old drafts) |
 | `GET` | `/api/v1/meetings/{id}/tasks` | List/filter tasks (`status`, `needs_owner_input`, `needs_deadline_input`) |
 | `POST` | `/api/v1/meetings/{id}/tasks` | Manually add a missed task |
@@ -107,3 +179,12 @@ All `/api/v1/*` routes support `X-Workspace-Id` (tenant isolation) and `X-User-I
 | `POST` | `/api/v1/meetings/{id}/exports/{adapter}` | Export confirmed tasks via `todo_json`, `markdown`, `csv`, `ical`, or `webhook` |
 | `DELETE` | `/api/v1/meetings/{id}/recording` | Delete/purge recording metadata and mark audio deleted |
 | `DELETE` | `/api/v1/meetings/{id}` | Full privacy purge of transcript, summaries, tasks, and participants |
+
+### Frontend Compatibility Endpoints (`/api/*`)
+
+| Method | Path | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Frontend health check, `geminiConfigured` flag, active & fallback model names |
+| `POST` | `/api/analyze` | Analyze raw or segmented transcript into grounded summary, decisions, and draft tasks |
+| `POST` | `/api/transcribe` | Consent-gated base64 audio/video transcription (`gemini-3.5-flash` -> `3.5-flash-lite`, temp file deleted in `finally`) |
+| `POST` | `/api/followup` | Generate a tone-aware follow-up summary email draft from a meeting |
