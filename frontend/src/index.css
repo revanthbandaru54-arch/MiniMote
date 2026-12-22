@@ -46,7 +46,7 @@
     font-weight: 500;
     font-optical-sizing: auto;
     text-rendering: optimizeLegibility;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1,
@@ -197,26 +197,63 @@
     0 12px 34px rgba(42, 28, 20, 0.11);
 }
 
-/* Spatial hero scroll parallax layers */
-.hero-parallax-core {
-  transform: translate3d(0, calc(var(--scroll-hero, 0) * -36px), 0)
-    rotate(calc(var(--scroll-hero, 0) * 14deg));
-  will-change: transform;
-}
+/* Scroll-choreographed hero runway (desktop): center pulls up, surrounding cards fade in */
+@media (min-width: 1024px) {
+  .hero-stage-core {
+    transform: translate3d(0, calc(28px - var(--hero-pull, 0) * 74px), 0)
+      rotate(calc(var(--hero-pull, 0) * 16deg));
+    will-change: transform;
+  }
 
-.hero-parallax-left {
-  transform: translate3d(0, calc(var(--scroll-hero, 0) * -28px), 0);
-  will-change: transform;
-}
+  .hero-stage-card {
+    transform: translate3d(0, calc(56px - var(--hero-pull, 0) * 88px), 0)
+      scale(calc(1.03 - var(--hero-pull, 0) * 0.03));
+    will-change: transform;
+  }
 
-.hero-parallax-right {
-  transform: translate3d(0, calc(var(--scroll-hero, 0) * -44px), 0);
-  will-change: transform;
-}
+  .hero-card-left {
+    opacity: var(--card-w, 0);
+    transform: translate3d(
+        calc((1 - var(--card-w, 0)) * -32px),
+        calc((1 - var(--card-w, 0)) * 38px),
+        0
+      )
+      scale(calc(0.92 + var(--card-w, 0) * 0.08));
+    will-change: transform, opacity;
+  }
 
-.hero-parallax-card {
-  transform: translate3d(0, calc(var(--scroll-hero, 0) * -12px), 0);
-  will-change: transform;
+  .hero-card-right {
+    opacity: var(--card-w, 0);
+    transform: translate3d(
+        calc((1 - var(--card-w, 0)) * 32px),
+        calc((1 - var(--card-w, 0)) * 38px),
+        0
+      )
+      scale(calc(0.92 + var(--card-w, 0) * 0.08));
+    will-change: transform, opacity;
+  }
+
+  .hero-card-w1 {
+    --card-w: var(--card-w1, 0);
+  }
+
+  .hero-card-w2 {
+    --card-w: var(--card-w2, 0);
+  }
+
+  .hero-card-w3 {
+    --card-w: var(--card-w3, 0);
+  }
+
+  .hero-scroll-cue {
+    opacity: calc(1 - var(--hero-cue, 0));
+    transform: translate3d(0, calc(var(--hero-cue, 0) * -10px), 0);
+  }
+
+  [data-hero-cards="hidden"] .hero-card-left,
+  [data-hero-cards="hidden"] .hero-card-right {
+    pointer-events: none;
+  }
 }
 
 /* Viewport-triggered scroll reveal transitions */
@@ -257,12 +294,12 @@
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
 .view-enter {
-  animation: view-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: view-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 /* Respect reduced motion preference */
@@ -280,13 +317,25 @@
     transition: none !important;
     will-change: auto;
   }
-  .hero-parallax-core,
-  .hero-parallax-left,
-  .hero-parallax-right,
-  .hero-parallax-card,
+  .hero-stage-core,
+  .hero-stage-card,
+  .hero-card-left,
+  .hero-card-right,
+  .hero-scroll-cue,
   .scroll-bg-layer {
     transform: none !important;
     will-change: auto;
+  }
+  .hero-card-left,
+  .hero-card-right {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  .hero-runway {
+    min-height: auto !important;
+  }
+  .hero-scroll-cue {
+    display: none !important;
   }
   .view-enter {
     animation: none;

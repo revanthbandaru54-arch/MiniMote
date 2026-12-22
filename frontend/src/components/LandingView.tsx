@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FileCheck2,
   Languages,
@@ -33,6 +33,15 @@ const LANGUAGE_LABELS: Record<SummaryLanguage, string> = {
   te: 'TELUGU',
 };
 
+function clamp01(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
 export function LandingView({
   preferredLanguage,
   onChangeLanguage,
@@ -41,22 +50,89 @@ export function LandingView({
   onOpenPrivacy,
 }: LandingViewProps) {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const heroSectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const section = heroSectionRef.current;
+    if (!section) return;
+
+    const motionQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    let rafId: number | null = null;
+
+    const applyProgress = () => {
+      rafId = null;
+      const reduced = Boolean(motionQuery?.matches);
+      const isDesktop = window.innerWidth >= 1024;
+
+      if (reduced || !isDesktop) {
+        section.style.setProperty('--hero-pull', '1');
+        section.style.setProperty('--card-w1', '1');
+        section.style.setProperty('--card-w2', '1');
+        section.style.setProperty('--card-w3', '1');
+        section.style.setProperty('--hero-cue', '1');
+        section.dataset.heroCards = 'visible';
+        return;
+      }
+
+      const rect = section.getBoundingClientRect();
+      const travel = Math.max(1, section.offsetHeight - window.innerHeight);
+      const p = clamp01(-rect.top / travel);
+
+      const pull = smoothstep(0, 0.72, p);
+      const w1 = smoothstep(0.04, 0.36, p);
+      const w2 = smoothstep(0.16, 0.52, p);
+      const w3 = smoothstep(0.3, 0.68, p);
+      const cue = smoothstep(0.02, 0.2, p);
+
+      section.style.setProperty('--hero-pull', pull.toFixed(4));
+      section.style.setProperty('--card-w1', w1.toFixed(4));
+      section.style.setProperty('--card-w2', w2.toFixed(4));
+      section.style.setProperty('--card-w3', w3.toFixed(4));
+      section.style.setProperty('--hero-cue', cue.toFixed(4));
+      section.dataset.heroCards = p > 0.08 ? 'visible' : 'hidden';
+    };
+
+    const schedule = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(applyProgress);
+    };
+
+    applyProgress();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    motionQuery?.addEventListener?.('change', schedule);
+
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      motionQuery?.removeEventListener?.('change', schedule);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, []);
 
   return (
     <main className="px-4 sm:px-6 lg:px-8 pb-20">
       {/* Spatial Nothing.tech Hero Stage matching the reference composition */}
       <section
-        className="mx-auto max-w-[1360px] pt-8 sm:pt-12 pb-16 relative"
+        ref={heroSectionRef}
+        data-hero-cards="hidden"
+        className="hero-runway mx-auto max-w-[1360px] lg:min-h-[155vh] relative"
         aria-label="MiniMote product overview"
       >
+        <div className="lg:sticky lg:top-16 pt-8 sm:pt-12 pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative">
           {/* Left flanking desktop modules */}
-          <div className="hidden lg:flex lg:col-span-3 flex-col gap-10 pt-2 hero-parallax-left">
+          <div className="hidden lg:flex lg:col-span-3 flex-col gap-10 pt-2">
             <div className="flex items-start gap-8">
               <button
                 type="button"
                 onClick={onOpenPrivacy}
-                className="group flex flex-col items-center gap-2 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl p-2"
+                className="hero-card-left hero-card-w1 group flex flex-col items-center gap-2 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl p-2"
               >
                 <span className="transition-transform duration-200 group-hover:-translate-y-1">
                   <DotFolderGlyph pattern="specs" className="w-[74px] h-[62px] drop-shadow-sm" />
@@ -70,7 +146,7 @@ export function LandingView({
               <button
                 type="button"
                 onClick={() => onNavigate('analyze')}
-                className="group flex flex-col items-center gap-2 text-center mt-14 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl p-2"
+                className="hero-card-left hero-card-w2 group flex flex-col items-center gap-2 text-center mt-14 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl p-2"
               >
                 <span className="w-16 h-16 rounded-2xl glass-shell flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-1">
                   <AcousticGridMotif className="w-12 h-12" />
@@ -84,7 +160,7 @@ export function LandingView({
               <button
                 type="button"
                 onClick={() => onNavigate('memory')}
-                className="group flex flex-col items-center gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl p-1"
+                className="hero-card-left hero-card-w3 group flex flex-col items-center gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl p-1"
               >
                 <span className="w-[74px] h-[74px] rounded-2xl bg-white border border-black/10 p-2 shadow-sm flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-1">
                   <DotFolderGlyph pattern="memory" className="w-12 h-10" />
@@ -95,7 +171,7 @@ export function LandingView({
               <button
                 type="button"
                 onClick={onOpenSampleDemo}
-                className="group flex-1 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl"
+                className="hero-card-left hero-card-w3 group flex-1 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl"
               >
                 <div className="hardware-dark rounded-2xl p-5 aspect-square flex flex-col items-center justify-center transition-transform duration-200 group-hover:-translate-y-1 poly-surface">
                   <TransparentUnitIllustration className="w-28 h-28" />
@@ -110,14 +186,14 @@ export function LandingView({
           {/* Center Focal Stage: Monochrome Acoustic Core + Floating Frosted Card */}
           <div className="lg:col-span-6 flex flex-col items-center relative">
             {/* Subtle centered dot-matrix core emerging above the frosted glass card */}
-            <div className="relative flex flex-col items-center justify-center w-full mb-[-34px] z-0 pointer-events-none select-none hero-parallax-core">
+            <div className="relative flex flex-col items-center justify-center w-full mb-[-34px] z-0 pointer-events-none select-none hero-stage-core">
               <div className="w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
                 <AcousticGridMotif className="w-full h-full opacity-95" />
               </div>
             </div>
 
             {/* Central Frosted Transparent Card mirroring the screenshot's EAR card */}
-            <div className="relative z-10 w-full max-w-[560px] glass-hero-card rounded-[28px] p-6 sm:p-8 poly-surface hero-parallax-card">
+            <div className="relative z-10 w-full max-w-[560px] glass-hero-card rounded-[28px] p-6 sm:p-8 poly-surface hero-stage-card">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h1 className="font-dot text-[32px] sm:text-[38px] leading-none text-[#2A1C14] tracking-[0.04em]">
@@ -224,15 +300,24 @@ export function LandingView({
                 </button>
               </div>
             </div>
+
+            {/* Subtle scroll cue that fades out as user begins scrolling */}
+            <div
+              aria-hidden="true"
+              className="hidden lg:flex flex-col items-center gap-1 mt-8 font-mono text-[10px] tracking-[0.18em] text-neutral-500 hero-scroll-cue select-none pointer-events-none"
+            >
+              <span>SCROLL TO EXPLORE</span>
+              <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
+            </div>
           </div>
 
           {/* Right flanking desktop modules */}
-          <div className="hidden lg:flex lg:col-span-3 flex-col items-end gap-12 pt-2 hero-parallax-right">
+          <div className="hidden lg:flex lg:col-span-3 flex-col items-end gap-12 pt-2">
             {/* Top-right visual card echoing "All music, no noise" */}
             <button
               type="button"
               onClick={() => onNavigate('analyze')}
-              className="group flex flex-col items-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl"
+              className="hero-card-right hero-card-w1 group flex flex-col items-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl"
             >
               <div className="w-44 h-44 rounded-3xl hardware-dark p-4 flex flex-col justify-between transition-transform duration-200 group-hover:-translate-y-1 poly-surface">
                 <div className="flex items-center justify-between font-mono text-[9px] text-neutral-200 tracking-wider">
@@ -266,7 +351,7 @@ export function LandingView({
               <button
                 type="button"
                 onClick={() => onNavigate('tasks')}
-                className="group flex flex-col items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl p-1"
+                className="hero-card-right hero-card-w2 group flex flex-col items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl p-1"
               >
                 <span className="w-24 h-28 rounded-2xl glass-shell p-2 flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-1">
                   <MiniCompanionPreview className="w-full h-full" />
@@ -277,7 +362,7 @@ export function LandingView({
               <button
                 type="button"
                 onClick={() => onNavigate('dashboard')}
-                className="group flex flex-col items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl p-1"
+                className="hero-card-right hero-card-w3 group flex flex-col items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-2xl p-1"
               >
                 <span className="w-20 h-20 rounded-2xl glass-shell flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-1">
                   <DotFolderGlyph pattern="audio" className="w-12 h-10" />
@@ -290,6 +375,7 @@ export function LandingView({
               </button>
             </div>
           </div>
+        </div>
         </div>
       </section>
 
