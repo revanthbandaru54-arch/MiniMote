@@ -637,7 +637,7 @@ export function buildFollowUpText(
  */
 export function formatMeetingReport(meeting: MeetingRecord): string {
   const sections: string[] = [
-    'MINIMOTE — VERIFIED MEETING REPORT',
+    'MiniMote — VERIFIED MEETING REPORT',
     '======================================',
     `Title: ${meeting.title}`,
     `Date: ${meeting.date}`,
@@ -853,7 +853,7 @@ export function formatTranscriptFile(meeting: MeetingRecord): string {
 export function formatTasksMarkdown(
   tasks: Array<MeetingTask & { meetingTitle?: string }>
 ): string {
-  const lines = ['# Minimote — Action Items Checklist', ''];
+  const lines = ['# MiniMote — Action Items Checklist', ''];
   for (const t of tasks) {
     const check = t.status === 'completed' ? 'x' : ' ';
     const owner = t.owner === NOT_ASSIGNED ? '**Not Assigned**' : t.owner;

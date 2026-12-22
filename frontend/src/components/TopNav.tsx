@@ -31,9 +31,9 @@ export function TopNav({ currentView, onNavigate, onOpenPrivacy }: TopNavProps) 
           type="button"
           onClick={() => handleSelect('landing')}
           className="font-dot text-[17px] tracking-[0.06em] text-[#2A1C14] hover:opacity-75 transition-opacity whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A1C14] rounded-md px-1"
-          aria-label="Minimote Home"
+          aria-label="MiniMote Home"
         >
-          MINIMOTE
+          MiniMote
         </button>
 
         {/* Zone 2: 4 concise single-line text links */}

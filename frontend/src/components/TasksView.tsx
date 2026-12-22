@@ -159,7 +159,7 @@ export function TasksView({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => onOpenCalendarModal('Minimote Tasks')}
+            onClick={() => onOpenCalendarModal('MiniMote Tasks')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border font-mono text-[11px] cursor-pointer whitespace-nowrap ${
               calendarConfig.linked
                 ? 'border-[#2A1C14]/35 bg-[#2A1C14]/8 text-[#1E130D]'

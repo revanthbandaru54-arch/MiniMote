@@ -152,7 +152,7 @@ test('buildFollowUpText excludes unapproved draft tasks from confirmed commitmen
 test('formatMeetingReport and formatTasksCsv produce valid outputs', () => {
   const demo = createPreAnalyzedStudentDemo();
   const report = formatMeetingReport(demo);
-  assert.match(report, /MINIMOTE — VERIFIED MEETING REPORT/);
+  assert.match(report, /MiniMote — VERIFIED MEETING REPORT/);
   assert.match(report, /The team decided to conduct the next review meeting on Monday/);
 
   const csv = formatTasksCsv(demo.tasks.map((t) => ({ ...t, meetingTitle: demo.title })));

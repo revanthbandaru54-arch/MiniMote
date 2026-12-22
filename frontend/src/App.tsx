@@ -59,7 +59,7 @@ export default function App() {
     loadGoogleCalendarConfig()
   );
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
-  const [calendarScopeTitle, setCalendarScopeTitle] = useState('Minimote Tasks');
+  const [calendarScopeTitle, setCalendarScopeTitle] = useState('MiniMote Tasks');
 
   useEffect(() => {
     saveMeetings(meetings);
@@ -183,7 +183,7 @@ export default function App() {
   ) => {
     const nowIso = new Date().toISOString();
     let updatedTaskForCal: MeetingTask | null = null;
-    let meetingTitleForCal = 'Minimote Tasks';
+    let meetingTitleForCal = 'MiniMote Tasks';
 
     setMeetings((prev) =>
       prev.map((m) => {
@@ -325,7 +325,7 @@ export default function App() {
             meetings={meetings}
             calendarConfig={calendarConfig}
             onOpenCalendarModal={(title) => {
-              setCalendarScopeTitle(title || 'Minimote Tasks');
+              setCalendarScopeTitle(title || 'MiniMote Tasks');
               setCalendarModalOpen(true);
             }}
             onUpdateTask={handleUpdateTask}

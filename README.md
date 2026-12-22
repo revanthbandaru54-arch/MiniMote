@@ -2,7 +2,7 @@
 
 **IGNITE 2026 — Problem Statement 10** (Full-Stack Web Application: **React 19 + TypeScript + Tailwind CSS v4 SPA** + **FastAPI** Backend powered by **Google Gemini `gemini-3.5-flash`** with automatic **`gemini-3.5-flash-lite`** failover).
 
-Minimote provides a Warm Espresso web interface (`Landing`, `Dashboard`, `Analyze`, `Meeting Detail`, `Tasks`, `Sessions`, and the bottom-right **`Relation`** live mic pill) served directly by a workspace-scoped FastAPI backend with OpenAPI docs (`/docs`), immutable transcript revisions, deterministic quote grounding, conditional draft-task extraction, human-in-the-loop audit trails, ephemeral audio deletion, summary TTS playback, Google Calendar auto-sync, and pluggable downstream task exporters.
+MiniMote provides a Warm Espresso web interface (`Landing`, `Dashboard`, `Analyze`, `Meeting Detail`, `Tasks`, `Sessions`, and the bottom-right **`Relation`** live mic pill) served directly by a workspace-scoped FastAPI backend with OpenAPI docs (`/docs`), immutable transcript revisions, deterministic quote grounding, conditional draft-task extraction, human-in-the-loop audit trails, ephemeral audio deletion, summary TTS playback, Google Calendar auto-sync, and pluggable downstream task exporters.
 
 ## System Design
 

@@ -46,7 +46,7 @@ export function LandingView({
       {/* Spatial Nothing.tech Hero Stage matching the reference composition */}
       <section
         className="mx-auto max-w-[1360px] pt-8 sm:pt-12 pb-16 relative"
-        aria-label="Minimote product overview"
+        aria-label="MiniMote product overview"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative">
           {/* Left flanking desktop modules */}
@@ -120,7 +120,7 @@ export function LandingView({
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h1 className="font-dot text-[32px] sm:text-[38px] leading-none text-[#2A1C14] tracking-[0.04em]">
-                    MINIMOTE
+                    MiniMote
                   </h1>
                   <p className="text-[15px] text-neutral-600 mt-2">
                     Turn conversations into verified actions.
@@ -456,7 +456,7 @@ export function LandingView({
       {/* Quiet Footer with Honest Privacy Disclosure */}
       <footer className="mx-auto max-w-[1160px] pt-8 border-t border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-neutral-500">
         <p>
-          Minimote · Meetings are stored locally in your browser. Transcripts are
+          MiniMote · Meetings are stored locally in your browser. Transcripts are
           analyzed transiently server-side without retention.
         </p>
         <button

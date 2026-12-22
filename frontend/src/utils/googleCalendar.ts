@@ -84,7 +84,7 @@ export function buildGoogleCalendarEventUrl(
 
   const params = new URLSearchParams({
     action: 'TEMPLATE',
-    text: `[Minimote] ${task.description}`,
+    text: `[MiniMote] ${task.description}`,
     details,
     dates: `${start}/${end}`,
   });
@@ -101,7 +101,7 @@ function escapeIcs(text: string): string {
 
 export function buildIcsCalendarFile(
   tasks: MeetingTask[],
-  meetingTitle = 'Minimote Tasks'
+  meetingTitle = 'MiniMote Tasks'
 ): string {
   const stamp = new Date()
     .toISOString()
@@ -110,7 +110,7 @@ export function buildIcsCalendarFile(
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Minimote//Google Calendar Sync//EN',
+    'PRODID:-//MiniMote//Google Calendar Sync//EN',
     'CALSCALE:GREGORIAN',
   ];
 
@@ -130,7 +130,7 @@ export function buildIcsCalendarFile(
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${start}`,
       `DTEND;VALUE=DATE:${end}`,
-      `SUMMARY:${escapeIcs(`[Minimote] ${task.description}`)}`,
+      `SUMMARY:${escapeIcs(`[MiniMote] ${task.description}`)}`,
       `DESCRIPTION:${escapeIcs(desc)}`,
       'END:VEVENT'
     );
@@ -141,7 +141,7 @@ export function buildIcsCalendarFile(
 
 export function downloadIcsFile(
   tasks: MeetingTask[],
-  meetingTitle = 'Minimote Tasks'
+  meetingTitle = 'MiniMote Tasks'
 ): void {
   const content = buildIcsCalendarFile(tasks, meetingTitle);
   const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
@@ -193,7 +193,7 @@ export async function syncTasksToGoogleCalendar(
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              summary: `[Minimote] ${task.description}`,
+              summary: `[MiniMote] ${task.description}`,
               description: [
                 `Session: ${meetingTitle}`,
                 `Owner: ${task.owner}`,

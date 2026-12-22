@@ -57,7 +57,7 @@ export const SAMPLE_PRESETS: SamplePreset[] = [
     label: 'Hackathon Sync (TE + EN)',
     title: 'Telugu-English Hackathon Sync',
     date: '2026-12-21',
-    team: 'Minimote Builders',
+    team: 'MiniMote Builders',
     participants: ['Speaker 1', 'Speaker 2', 'Speaker 3'],
     language: 'en-te',
     transcript: TENGLISH_SAMPLE_TRANSCRIPT,

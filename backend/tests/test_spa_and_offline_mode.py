@@ -88,7 +88,7 @@ def test_spa_root_serves_built_frontend(client: TestClient) -> None:
     res = client.get("/")
     assert res.status_code == 200
     assert "text/html" in res.headers.get("content-type", "")
-    assert "Minimote" in res.text
+    assert "MiniMote" in res.text
     assert 'id="root"' in res.text
 
 
