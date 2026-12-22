@@ -91,6 +91,10 @@ def get_settings() -> Settings:
     else:
         cors_origins = [o.strip() for o in raw_origins.split(",") if o.strip()]
 
+    is_vercel = bool(os.environ.get("VERCEL"))
+    default_db_url = "sqlite:////tmp/minimote.db" if is_vercel else "sqlite:///./minimote.db"
+    default_log_dir = "/tmp/minimote_logs" if is_vercel else "./logs"
+
     gemini_key = _read_env("GEMINI_API_KEY", "").strip()
     return Settings(
         gemini_api_key=gemini_key,
@@ -104,8 +108,8 @@ def get_settings() -> Settings:
         gemini_thinking_fast=(
             _read_env("GEMINI_THINKING_FAST", "low").strip().lower() or "low"
         ),
-        database_url=_read_env("DATABASE_URL", "sqlite:///./minimote.db").strip()
-        or "sqlite:///./minimote.db",
+        database_url=_read_env("DATABASE_URL", default_db_url).strip()
+        or default_db_url,
         api_key=_read_env("API_KEY", "").strip() or None,
         cors_origins=cors_origins,
         stt_provider=(_read_env("STT_PROVIDER", "gemini").strip().lower() or "gemini"),
@@ -117,7 +121,7 @@ def get_settings() -> Settings:
         delete_audio_after_processing=_parse_bool(
             _read_env("DELETE_AUDIO_AFTER_PROCESSING"), True
         ),
-        log_dir=_read_env("LOG_DIR", "./logs").strip() or "./logs",
+        log_dir=_read_env("LOG_DIR", default_log_dir).strip() or default_log_dir,
         hotkey_combo=(
             _read_env("HOTKEY_COMBO", "ctrl+shift+m").strip().lower() or "ctrl+shift+m"
         ),

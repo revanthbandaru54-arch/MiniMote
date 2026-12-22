@@ -1,0 +1,12 @@
+.env
+.env.local
+.git
+.pytest_cache
+backend/.venv
+backend/tests
+backend/minimote.db*
+backend/logs
+frontend/node_modules
+frontend/dist
+logs
+*.zip

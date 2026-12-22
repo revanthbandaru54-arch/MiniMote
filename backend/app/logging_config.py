@@ -95,7 +95,6 @@ def configure_logging(force_dir: str | None = None) -> None:
     if _configured_log_dir == resolved:
         return
 
-    log_path.mkdir(parents=True, exist_ok=True)
     formatter = JsonFormatter()
     redactor = PrivacyRedactingFilter()
 
@@ -111,11 +110,6 @@ def configure_logging(force_dir: str | None = None) -> None:
     stream_handler.addFilter(redactor)
     app_logger.addHandler(stream_handler)
 
-    app_file_handler = logging.FileHandler(log_path / "app.jsonl", encoding="utf-8")
-    app_file_handler.setFormatter(formatter)
-    app_file_handler.addFilter(redactor)
-    app_logger.addHandler(app_file_handler)
-
     audit_logger = logging.getLogger(_AUDIT_LOGGER_NAME)
     audit_logger.setLevel(logging.INFO)
     audit_logger.propagate = False
@@ -123,10 +117,22 @@ def configure_logging(force_dir: str | None = None) -> None:
         handler.close()
         audit_logger.removeHandler(handler)
 
-    audit_file_handler = logging.FileHandler(log_path / "audit.jsonl", encoding="utf-8")
-    audit_file_handler.setFormatter(formatter)
-    audit_file_handler.addFilter(redactor)
-    audit_logger.addHandler(audit_file_handler)
+    try:
+        log_path.mkdir(parents=True, exist_ok=True)
+        app_file_handler = logging.FileHandler(log_path / "app.jsonl", encoding="utf-8")
+        app_file_handler.setFormatter(formatter)
+        app_file_handler.addFilter(redactor)
+        app_logger.addHandler(app_file_handler)
+
+        audit_file_handler = logging.FileHandler(log_path / "audit.jsonl", encoding="utf-8")
+        audit_file_handler.setFormatter(formatter)
+        audit_file_handler.addFilter(redactor)
+        audit_logger.addHandler(audit_file_handler)
+    except OSError:
+        audit_stream_handler = logging.StreamHandler()
+        audit_stream_handler.setFormatter(formatter)
+        audit_stream_handler.addFilter(redactor)
+        audit_logger.addHandler(audit_stream_handler)
 
     _configured_log_dir = resolved
 

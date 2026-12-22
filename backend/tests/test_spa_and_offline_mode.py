@@ -193,3 +193,18 @@ def test_audio_upload_with_placeholder_key_returns_clear_503(
 
     detail = client.get(f"/api/v1/meetings/{mtg['id']}", headers=ws_headers).json()
     assert detail["privacy"]["audio_deleted"] is True
+
+
+def test_vercel_env_uses_tmp_defaults(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    from app import config
+
+    monkeypatch.setattr(config, "_DOTENV_PATH", tmp_path / "nonexistent.env")
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("LOG_DIR", raising=False)
+
+    settings = config.get_settings()
+    assert settings.database_url == "sqlite:////tmp/minimote.db"
+    assert settings.log_dir == "/tmp/minimote_logs"
