@@ -768,7 +768,7 @@ export function MeetingDetailView({
                           </label>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <label className="block text-[11px] font-mono text-neutral-500">
-                              Owner
+                              Speaker
                               <input
                                 type="text"
                                 value={editDraft.owner || ''}
@@ -910,7 +910,7 @@ export function MeetingDetailView({
                                   }`}
                                 >
                                   {unassigned && <UserX className="w-3 h-3" />}
-                                  Owner: {task.owner}
+                                  Speaker: {task.owner}
                                 </button>
                                 <span aria-hidden="true" className="text-neutral-300">
                                   ·

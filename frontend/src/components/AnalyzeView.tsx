@@ -839,7 +839,7 @@ export function AnalyzeView({
               RELIABILITY RULES
             </p>
             <p>
-              No invented owners or deadlines. Missing owners default to{' '}
+              No invented speakers or deadlines. Missing speakers default to{' '}
               <span className="text-white font-mono">Not Assigned</span>; vague dates
               remain <span className="text-white font-mono">No Deadline Specified</span>.
             </p>

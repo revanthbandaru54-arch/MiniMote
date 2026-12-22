@@ -450,7 +450,7 @@ export function LandingView({
                   <div>
                     <p className="font-medium text-white">Complete the frontend dashboard</p>
                     <p className="font-mono text-[11px] text-neutral-400 mt-1">
-                      Owner: Rahul · Due: Friday (review date)
+                      Speaker: Rahul · Due: Friday (review date)
                     </p>
                   </div>
                   <span className="font-mono text-[10px] text-neutral-300 shrink-0 mt-1">
@@ -474,7 +474,7 @@ export function LandingView({
                   <div>
                     <p className="font-medium text-white">Test application before submission</p>
                     <p className="font-mono text-[11px] text-[#E5967B] mt-1">
-                      Owner: Not Assigned · No Deadline Specified
+                      Speaker: Not Assigned · No Deadline Specified
                     </p>
                   </div>
                   <span className="font-mono text-[10px] text-[#E5967B] shrink-0 mt-1">
@@ -514,13 +514,13 @@ export function LandingView({
               step: '02',
               icon: Languages,
               title: 'Editable Transcript',
-              body: 'Correct English or Telugu-English speech errors and rename Speaker 1 globally across lines and owners before analysis.',
+              body: 'Correct English or Telugu-English speech errors and rename Speaker 1 globally across lines and speakers before analysis.',
             },
             {
               step: '03',
               icon: CheckSquare,
               title: 'Draft Review Board',
-              body: 'AI extracts tasks with verbatim quotes. Unclear owners become Not Assigned; drafts never turn into commitments unapproved.',
+              body: 'AI extracts tasks with verbatim quotes. Unclear speakers become Not Assigned; drafts never turn into commitments unapproved.',
             },
             {
               step: '04',
