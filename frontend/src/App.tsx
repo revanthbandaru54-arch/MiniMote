@@ -34,8 +34,11 @@ import { DecisionMemoryView } from './components/DecisionMemoryView';
 import { PrivacyModal } from './components/PrivacyModal';
 import { GoogleCalendarModal } from './components/GoogleCalendarModal';
 import { RelationMicWidget } from './components/RelationMicWidget';
+import { ScrollToTopButton } from './components/ScrollToTopButton';
+import { useScrollState } from './hooks/useScrollEffects';
 
 export default function App() {
+  const scrollState = useScrollState();
   const [meetings, setMeetings] = useState<MeetingRecord[]>(() => loadMeetings());
   const [view, setView] = useState<AppView>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -264,14 +267,18 @@ export default function App() {
       : allActiveTasks;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col relative">
+      <div className="scroll-bg-layer no-print" aria-hidden="true" />
+      <div className="relative z-10 min-h-screen flex flex-col">
       <TopNav
         currentView={view}
         onNavigate={handleNavigate}
         onOpenPrivacy={() => setPrivacyOpen(true)}
+        isScrolled={scrollState.isScrolled}
+        scrollProgress={scrollState.progress}
       />
 
-      <div className="flex-1">
+      <div key={view} className="flex-1 view-enter">
         {view === 'landing' && (
           <LandingView
             preferredLanguage={preferredLanguage}
@@ -343,6 +350,12 @@ export default function App() {
         )}
       </div>
 
+      {/* Bottom-left scroll-to-top button with circular progress indicator */}
+      <ScrollToTopButton
+        visible={scrollState.scrollY > 360}
+        progress={scrollState.progress}
+      />
+
       {/* Bottom-right tablet-shaped "Relation" live microphone widget */}
       <RelationMicWidget
         onCommitToEditor={handleLiveTranscriptToEditor}
@@ -382,6 +395,7 @@ export default function App() {
           {toast}
         </div>
       )}
+      </div>
     </div>
   );
 }

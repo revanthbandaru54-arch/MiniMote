@@ -17,6 +17,7 @@ import {
   MiniTransparentModule,
   TransparentUnitIllustration,
 } from './Icons';
+import { ScrollReveal } from './ScrollReveal';
 
 interface LandingViewProps {
   preferredLanguage: SummaryLanguage;
@@ -50,7 +51,7 @@ export function LandingView({
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative">
           {/* Left flanking desktop modules */}
-          <div className="hidden lg:flex lg:col-span-3 flex-col gap-10 pt-2">
+          <div className="hidden lg:flex lg:col-span-3 flex-col gap-10 pt-2 hero-parallax-left">
             <div className="flex items-start gap-8">
               <button
                 type="button"
@@ -109,14 +110,14 @@ export function LandingView({
           {/* Center Focal Stage: Monochrome Acoustic Core + Floating Frosted Card */}
           <div className="lg:col-span-6 flex flex-col items-center relative">
             {/* Subtle centered dot-matrix core emerging above the frosted glass card */}
-            <div className="relative flex flex-col items-center justify-center w-full mb-[-34px] z-0 pointer-events-none select-none">
+            <div className="relative flex flex-col items-center justify-center w-full mb-[-34px] z-0 pointer-events-none select-none hero-parallax-core">
               <div className="w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
                 <AcousticGridMotif className="w-full h-full opacity-95" />
               </div>
             </div>
 
             {/* Central Frosted Transparent Card mirroring the screenshot's EAR card */}
-            <div className="relative z-10 w-full max-w-[560px] glass-hero-card rounded-[28px] p-6 sm:p-8 poly-surface">
+            <div className="relative z-10 w-full max-w-[560px] glass-hero-card rounded-[28px] p-6 sm:p-8 poly-surface hero-parallax-card">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h1 className="font-dot text-[32px] sm:text-[38px] leading-none text-[#2A1C14] tracking-[0.04em]">
@@ -226,7 +227,7 @@ export function LandingView({
           </div>
 
           {/* Right flanking desktop modules */}
-          <div className="hidden lg:flex lg:col-span-3 flex-col items-end gap-12 pt-2">
+          <div className="hidden lg:flex lg:col-span-3 flex-col items-end gap-12 pt-2 hero-parallax-right">
             {/* Top-right visual card echoing "All music, no noise" */}
             <button
               type="button"
@@ -294,28 +295,31 @@ export function LandingView({
 
       {/* Before → After Transformation Showcase */}
       <section className="mx-auto max-w-[1160px] pt-10 pb-16 border-t border-black/10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <p className="font-mono text-[11px] tracking-[0.14em] text-neutral-500">
-              TRANSFORMATION
-            </p>
-            <h2 className="font-dot text-[26px] sm:text-[32px] text-[#2A1C14] mt-1">
-              RAW SPEECH TO VERIFIED ACTION
-            </h2>
+        <ScrollReveal variant="fade-up">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="font-mono text-[11px] tracking-[0.14em] text-neutral-500">
+                TRANSFORMATION
+              </p>
+              <h2 className="font-dot text-[26px] sm:text-[32px] text-[#2A1C14] mt-1">
+                RAW SPEECH TO VERIFIED ACTION
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenSampleDemo}
+              className="inline-flex items-center gap-2 font-mono text-[12px] tracking-wider text-[#2A1C14] hover:opacity-70 transition-opacity cursor-pointer whitespace-nowrap self-start md:self-auto"
+            >
+              <span>Open full sample analysis</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onOpenSampleDemo}
-            className="inline-flex items-center gap-2 font-mono text-[12px] tracking-wider text-[#2A1C14] hover:opacity-70 transition-opacity cursor-pointer whitespace-nowrap self-start md:self-auto"
-          >
-            <span>Open full sample analysis</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           {/* Raw transcript input side */}
-          <div className="glass-shell rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+          <ScrollReveal variant="fade-left" className="h-full">
+          <div className="glass-shell rounded-3xl p-6 sm:p-7 flex flex-col justify-between h-full">
             <div>
               <div className="flex items-center justify-between text-[11px] font-mono text-neutral-500 pb-4 border-b border-black/8">
                 <span>INPUT · UNSTRUCTURED TRANSCRIPT</span>
@@ -339,9 +343,11 @@ export function LandingView({
               Demo sample from Student Project Development Meeting
             </p>
           </div>
+          </ScrollReveal>
 
           {/* Structured verified outcome side */}
-          <div className="hardware-dark rounded-3xl p-6 sm:p-7 flex flex-col justify-between poly-surface">
+          <ScrollReveal variant="fade-right" delayMs={100} className="h-full">
+          <div className="hardware-dark rounded-3xl p-6 sm:p-7 flex flex-col justify-between poly-surface h-full">
             <div>
               <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400 pb-4 border-b border-white/10">
                 <span>OUTPUT · EVIDENCE-BACKED</span>
@@ -390,17 +396,20 @@ export function LandingView({
               Every task links verbatim to its source sentence before approval.
             </p>
           </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* How It Works — 4 Step Pipeline */}
       <section className="mx-auto max-w-[1160px] pt-10 pb-14 border-t border-black/10">
-        <p className="font-mono text-[11px] tracking-[0.14em] text-neutral-500">
-          WORKFLOW
-        </p>
-        <h2 className="font-dot text-[26px] sm:text-[32px] text-[#2A1C14] mt-1 mb-8">
-          FOUR-STAGE INTELLIGENCE PIPELINE
-        </h2>
+        <ScrollReveal variant="fade-up">
+          <p className="font-mono text-[11px] tracking-[0.14em] text-neutral-500">
+            WORKFLOW
+          </p>
+          <h2 className="font-dot text-[26px] sm:text-[32px] text-[#2A1C14] mt-1 mb-8">
+            FOUR-STAGE INTELLIGENCE PIPELINE
+          </h2>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[
@@ -428,12 +437,12 @@ export function LandingView({
               title: 'Sessions',
               body: 'Search confirmed decisions across saved meetings, track progress, generate follow-ups, and export clean reports.',
             },
-          ].map((item) => {
+          ].map((item, idx) => {
             const Icon = item.icon;
             return (
+              <ScrollReveal key={item.step} variant="fade-up" delayMs={idx * 90} className="h-full">
               <div
-                key={item.step}
-                className="glass-shell rounded-2xl p-5 flex flex-col justify-between"
+                className="glass-shell rounded-2xl p-5 flex flex-col justify-between h-full"
               >
                 <div>
                   <div className="flex items-center justify-between text-neutral-500 mb-4">
@@ -448,12 +457,14 @@ export function LandingView({
                   </p>
                 </div>
               </div>
+              </ScrollReveal>
             );
           })}
         </div>
       </section>
 
       {/* Quiet Footer with Honest Privacy Disclosure */}
+      <ScrollReveal variant="fade-up">
       <footer className="mx-auto max-w-[1160px] pt-8 border-t border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-neutral-500">
         <p>
           MiniMote · Meetings are stored locally in your browser. Transcripts are
@@ -467,6 +478,7 @@ export function LandingView({
           Privacy & Data Controls
         </button>
       </footer>
+      </ScrollReveal>
     </main>
   );
 }

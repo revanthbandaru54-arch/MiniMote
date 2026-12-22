@@ -6,6 +6,8 @@ interface TopNavProps {
   currentView: AppView;
   onNavigate: (view: AppView) => void;
   onOpenPrivacy: () => void;
+  isScrolled?: boolean;
+  scrollProgress?: number;
 }
 
 const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
@@ -15,7 +17,13 @@ const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
   { id: 'memory', label: 'Sessions' },
 ];
 
-export function TopNav({ currentView, onNavigate, onOpenPrivacy }: TopNavProps) {
+export function TopNav({
+  currentView,
+  onNavigate,
+  onOpenPrivacy,
+  isScrolled = false,
+  scrollProgress = 0,
+}: TopNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleSelect = (view: AppView) => {
@@ -24,8 +32,16 @@ export function TopNav({ currentView, onNavigate, onOpenPrivacy }: TopNavProps) 
   };
 
   return (
-    <header className="sticky top-0 z-40 px-4 pt-3 sm:pt-4 pb-2 bg-gradient-to-b from-[#F4EFE6]/95 via-[#F4EFE6]/70 to-transparent no-print">
-      <div className="mx-auto max-w-[920px] glass-nav rounded-2xl px-4 sm:px-5 h-14 flex items-center justify-between gap-6">
+    <header
+      className={`sticky top-0 z-40 px-4 pb-2 bg-gradient-to-b from-[#F4EFE6]/95 via-[#F4EFE6]/70 to-transparent transition-all duration-300 no-print ${
+        isScrolled ? 'pt-2' : 'pt-3 sm:pt-4'
+      }`}
+    >
+      <div
+        className={`relative overflow-hidden mx-auto max-w-[920px] glass-nav rounded-2xl px-4 sm:px-5 flex items-center justify-between gap-6 transition-all duration-300 ${
+          isScrolled ? 'h-12 glass-nav-scrolled' : 'h-14'
+        }`}
+      >
         {/* Zone 1: Single-line dot-matrix wordmark */}
         <button
           type="button"
@@ -89,6 +105,18 @@ export function TopNav({ currentView, onNavigate, onOpenPrivacy }: TopNavProps) 
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
+
+        {/* Terracotta live scroll progress bar */}
+        <span
+          aria-hidden="true"
+          className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#A63A2B] pointer-events-none"
+          style={{
+            transform: `scaleX(${Math.min(1, Math.max(0, scrollProgress))})`,
+            transformOrigin: 'left center',
+            opacity: scrollProgress > 0.005 ? 0.9 : 0,
+            transition: 'opacity 200ms ease',
+          }}
+        />
       </div>
 
       {/* Mobile slide-down drawer */}
