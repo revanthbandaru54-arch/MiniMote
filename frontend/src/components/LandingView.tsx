@@ -185,6 +185,7 @@ export function LandingView({
 
           {/* Center Focal Stage: Monochrome Acoustic Core + Floating Frosted Card */}
           <div className="lg:col-span-6 flex flex-col items-center relative">
+            <div className="w-full flex flex-col items-center hero-stage-center">
             {/* Subtle centered dot-matrix core emerging above the frosted glass card */}
             <div className="relative flex flex-col items-center justify-center w-full mb-[-34px] z-0 pointer-events-none select-none hero-stage-core">
               <div className="w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
@@ -193,7 +194,7 @@ export function LandingView({
             </div>
 
             {/* Central Frosted Transparent Card mirroring the screenshot's EAR card */}
-            <div className="relative z-10 w-full max-w-[560px] glass-hero-card rounded-[28px] p-6 sm:p-8 poly-surface hero-stage-card">
+            <div className="relative z-10 w-full max-w-[560px] glass-hero-card rounded-[28px] p-6 sm:p-8 poly-surface">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h1 className="font-dot text-[32px] sm:text-[38px] leading-none text-[#2A1C14] tracking-[0.04em]">
@@ -304,10 +305,11 @@ export function LandingView({
             {/* Subtle scroll cue that fades out as user begins scrolling */}
             <div
               aria-hidden="true"
-              className="hidden lg:flex flex-col items-center gap-1 mt-8 font-mono text-[10px] tracking-[0.18em] text-neutral-500 hero-scroll-cue select-none pointer-events-none"
+              className="hidden lg:flex flex-col items-center gap-1 mt-5 font-mono text-[10px] tracking-[0.18em] text-neutral-500 hero-scroll-cue select-none pointer-events-none"
             >
               <span>SCROLL TO EXPLORE</span>
               <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
+            </div>
             </div>
           </div>
 

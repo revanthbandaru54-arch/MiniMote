@@ -197,17 +197,18 @@
     0 12px 34px rgba(42, 28, 20, 0.11);
 }
 
-/* Scroll-choreographed hero runway (desktop): center pulls up, surrounding cards fade in */
+/* Scroll-choreographed hero runway (desktop): center starts large, pulls up & settles while surrounding cards fade in */
 @media (min-width: 1024px) {
-  .hero-stage-core {
-    transform: translate3d(0, calc(28px - var(--hero-pull, 0) * 74px), 0)
-      rotate(calc(var(--hero-pull, 0) * 16deg));
+  .hero-stage-center {
+    transform-origin: center 40%;
+    transform: translate3d(0, calc(46px - var(--hero-pull, 0) * 70px), 0)
+      scale(calc(1.22 - var(--hero-pull, 0) * 0.22));
     will-change: transform;
   }
 
-  .hero-stage-card {
-    transform: translate3d(0, calc(56px - var(--hero-pull, 0) * 88px), 0)
-      scale(calc(1.03 - var(--hero-pull, 0) * 0.03));
+  .hero-stage-core {
+    transform: translate3d(0, calc(var(--hero-pull, 0) * -14px), 0)
+      rotate(calc(var(--hero-pull, 0) * 14deg));
     will-change: transform;
   }
 
@@ -317,8 +318,8 @@
     transition: none !important;
     will-change: auto;
   }
+  .hero-stage-center,
   .hero-stage-core,
-  .hero-stage-card,
   .hero-card-left,
   .hero-card-right,
   .hero-scroll-cue,
