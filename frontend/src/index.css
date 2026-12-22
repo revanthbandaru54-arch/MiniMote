@@ -200,15 +200,21 @@
 /* Scroll-choreographed hero runway (desktop): center starts large, pulls up & settles while surrounding cards fade in */
 @media (min-width: 1024px) {
   .hero-stage-center {
-    transform-origin: center 40%;
-    transform: translate3d(0, calc(46px - var(--hero-pull, 0) * 70px), 0)
-      scale(calc(1.22 - var(--hero-pull, 0) * 0.22));
+    transform-origin: center 45%;
+    transform: translate3d(
+        0,
+        calc(clamp(28px, 6vh, 64px) - var(--hero-pull, 0) * 94px),
+        0
+      )
+      scale(calc(1.24 - var(--hero-pull, 0) * 0.24));
+    transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
   }
 
   .hero-stage-core {
-    transform: translate3d(0, calc(var(--hero-pull, 0) * -14px), 0)
-      rotate(calc(var(--hero-pull, 0) * 14deg));
+    transform: translate3d(0, calc(var(--hero-pull, 0) * -16px), 0)
+      rotate(calc(var(--hero-pull, 0) * 16deg));
+    transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
   }
 
@@ -220,6 +226,9 @@
         0
       )
       scale(calc(0.92 + var(--card-w, 0) * 0.08));
+    transition:
+      transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 450ms cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform, opacity;
   }
 
@@ -231,6 +240,9 @@
         0
       )
       scale(calc(0.92 + var(--card-w, 0) * 0.08));
+    transition:
+      transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 450ms cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform, opacity;
   }
 
@@ -249,6 +261,9 @@
   .hero-scroll-cue {
     opacity: calc(1 - var(--hero-cue, 0));
     transform: translate3d(0, calc(var(--hero-cue, 0) * -10px), 0);
+    transition:
+      opacity 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   [data-hero-cards="hidden"] .hero-card-left,
@@ -300,7 +315,7 @@
 }
 
 .view-enter {
-  animation: view-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: view-enter 450ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 /* Respect reduced motion preference */
@@ -325,6 +340,7 @@
   .hero-scroll-cue,
   .scroll-bg-layer {
     transform: none !important;
+    transition: none !important;
     will-change: auto;
   }
   .hero-card-left,

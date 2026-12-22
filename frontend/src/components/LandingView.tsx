@@ -77,22 +77,21 @@ export function LandingView({
         return;
       }
 
-      const rect = section.getBoundingClientRect();
-      const travel = Math.max(1, section.offsetHeight - window.innerHeight);
-      const p = clamp01(-rect.top / travel);
+      const travel = Math.max(320, section.offsetHeight - window.innerHeight);
+      const p = clamp01(window.scrollY / travel);
 
-      const pull = smoothstep(0, 0.72, p);
-      const w1 = smoothstep(0.04, 0.36, p);
-      const w2 = smoothstep(0.16, 0.52, p);
-      const w3 = smoothstep(0.3, 0.68, p);
-      const cue = smoothstep(0.02, 0.2, p);
+      const pull = smoothstep(0, 0.68, p);
+      const w1 = smoothstep(0.03, 0.34, p);
+      const w2 = smoothstep(0.15, 0.5, p);
+      const w3 = smoothstep(0.28, 0.66, p);
+      const cue = smoothstep(0.01, 0.16, p);
 
       section.style.setProperty('--hero-pull', pull.toFixed(4));
       section.style.setProperty('--card-w1', w1.toFixed(4));
       section.style.setProperty('--card-w2', w2.toFixed(4));
       section.style.setProperty('--card-w3', w3.toFixed(4));
       section.style.setProperty('--hero-cue', cue.toFixed(4));
-      section.dataset.heroCards = p > 0.08 ? 'visible' : 'hidden';
+      section.dataset.heroCards = p > 0.05 ? 'visible' : 'hidden';
     };
 
     const schedule = () => {
@@ -121,7 +120,7 @@ export function LandingView({
       <section
         ref={heroSectionRef}
         data-hero-cards="hidden"
-        className="hero-runway mx-auto max-w-[1360px] lg:min-h-[155vh] relative"
+        className="hero-runway mx-auto max-w-[1360px] lg:min-h-[160vh] relative"
         aria-label="MiniMote product overview"
       >
         <div className="lg:sticky lg:top-16 pt-8 sm:pt-12 pb-16">
