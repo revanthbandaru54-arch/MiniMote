@@ -69,29 +69,34 @@ export function LandingView({
 
       if (reduced || !isDesktop) {
         section.style.setProperty('--hero-pull', '1');
+        section.style.setProperty('--card-center', '1');
         section.style.setProperty('--card-w1', '1');
         section.style.setProperty('--card-w2', '1');
         section.style.setProperty('--card-w3', '1');
         section.style.setProperty('--hero-cue', '1');
+        section.dataset.heroCenter = 'visible';
         section.dataset.heroCards = 'visible';
         return;
       }
 
-      const travel = Math.max(320, section.offsetHeight - window.innerHeight);
+      const travel = Math.max(420, section.offsetHeight - window.innerHeight);
       const p = clamp01(window.scrollY / travel);
 
-      const pull = smoothstep(0, 0.68, p);
-      const w1 = smoothstep(0.03, 0.34, p);
-      const w2 = smoothstep(0.15, 0.5, p);
-      const w3 = smoothstep(0.28, 0.66, p);
-      const cue = smoothstep(0.01, 0.16, p);
+      const pull = smoothstep(0, 0.52, p);
+      const centerCard = smoothstep(0.03, 0.48, p);
+      const w1 = smoothstep(0.22, 0.56, p);
+      const w2 = smoothstep(0.36, 0.7, p);
+      const w3 = smoothstep(0.5, 0.84, p);
+      const cue = smoothstep(0.01, 0.14, p);
 
       section.style.setProperty('--hero-pull', pull.toFixed(4));
+      section.style.setProperty('--card-center', centerCard.toFixed(4));
       section.style.setProperty('--card-w1', w1.toFixed(4));
       section.style.setProperty('--card-w2', w2.toFixed(4));
       section.style.setProperty('--card-w3', w3.toFixed(4));
       section.style.setProperty('--hero-cue', cue.toFixed(4));
-      section.dataset.heroCards = p > 0.05 ? 'visible' : 'hidden';
+      section.dataset.heroCenter = p > 0.05 ? 'visible' : 'hidden';
+      section.dataset.heroCards = p > 0.24 ? 'visible' : 'hidden';
     };
 
     const schedule = () => {
@@ -119,11 +124,12 @@ export function LandingView({
       {/* Spatial Nothing.tech Hero Stage matching the reference composition */}
       <section
         ref={heroSectionRef}
+        data-hero-center="hidden"
         data-hero-cards="hidden"
-        className="hero-runway mx-auto max-w-[1360px] lg:min-h-[160vh] relative"
+        className="hero-runway mx-auto max-w-[1360px] lg:min-h-[185vh] relative"
         aria-label="MiniMote product overview"
       >
-        <div className="lg:sticky lg:top-16 pt-8 sm:pt-12 pb-16">
+        <div className="lg:sticky lg:top-16 lg:min-h-[calc(100vh-4rem)] pt-8 sm:pt-12 pb-16 relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative">
           {/* Left flanking desktop modules */}
           <div className="hidden lg:flex lg:col-span-3 flex-col gap-10 pt-2">
@@ -184,7 +190,6 @@ export function LandingView({
 
           {/* Center Focal Stage: Monochrome Acoustic Core + Floating Frosted Card */}
           <div className="lg:col-span-6 flex flex-col items-center relative">
-            <div className="w-full flex flex-col items-center hero-stage-center">
             {/* Subtle centered dot-matrix core emerging above the frosted glass card */}
             <div className="relative flex flex-col items-center justify-center w-full mb-[-34px] z-0 pointer-events-none select-none hero-stage-core">
               <div className="w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
@@ -193,7 +198,7 @@ export function LandingView({
             </div>
 
             {/* Central Frosted Transparent Card mirroring the screenshot's EAR card */}
-            <div className="relative z-10 w-full max-w-[560px] glass-hero-card rounded-[28px] p-6 sm:p-8 poly-surface">
+            <div className="relative z-10 w-full max-w-[560px] glass-hero-card rounded-[28px] p-6 sm:p-8 poly-surface hero-stage-card">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h1 className="font-dot text-[32px] sm:text-[38px] leading-none text-[#2A1C14] tracking-[0.04em]">
@@ -300,16 +305,6 @@ export function LandingView({
                 </button>
               </div>
             </div>
-
-            {/* Subtle scroll cue that fades out as user begins scrolling */}
-            <div
-              aria-hidden="true"
-              className="hidden lg:flex flex-col items-center gap-1 mt-5 font-mono text-[10px] tracking-[0.18em] text-neutral-500 hero-scroll-cue select-none pointer-events-none"
-            >
-              <span>SCROLL TO EXPLORE</span>
-              <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
-            </div>
-            </div>
           </div>
 
           {/* Right flanking desktop modules */}
@@ -376,6 +371,15 @@ export function LandingView({
               </button>
             </div>
           </div>
+        </div>
+
+        {/* Subtle scroll cue positioned below the large initial core */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:flex flex-col items-center gap-1 absolute bottom-8 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.18em] text-neutral-500 hero-scroll-cue select-none pointer-events-none"
+        >
+          <span>SCROLL TO EXPLORE</span>
+          <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
         </div>
         </div>
       </section>
