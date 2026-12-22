@@ -1,0 +1,30 @@
+{
+  "title": "Ambiguous Follow-ups Sync",
+  "source_type": "text_json",
+  "segments": [
+    {
+      "segment_id": "seg-1",
+      "speaker_label": "Speaker 1",
+      "start_sec": 0.0,
+      "end_sec": 6.4,
+      "text": "The staging logs looked a bit noisy during load testing yesterday.",
+      "confidence": 0.94
+    },
+    {
+      "segment_id": "seg-2",
+      "speaker_label": "Speaker 2",
+      "start_sec": 6.5,
+      "end_sec": 12.1,
+      "text": "Yeah, someone should do this soon and clean up those error alerts.",
+      "confidence": 0.93
+    },
+    {
+      "segment_id": "seg-3",
+      "speaker_label": "Speaker 1",
+      "start_sec": 12.2,
+      "end_sec": 18.0,
+      "text": "Okay, deployment tarvata chuddam. Let us revisit after the demo.",
+      "confidence": 0.92
+    }
+  ]
+}

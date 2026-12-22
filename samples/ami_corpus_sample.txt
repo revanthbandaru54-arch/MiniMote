@@ -1,0 +1,4 @@
+[00:00:05 - 00:00:14] PM: Welcome everyone to the ES2002a kickoff meeting. Let us confirm the remote control target market first.
+[00:00:15 - 00:00:26] ID: I will prepare the initial industrial design sketches by Friday afternoon and share them with the group.
+[00:00:27 - 00:00:36] UI: We decided to prioritize a simple button layout with fewer than ten primary buttons.
+[00:00:37 - 00:00:45] ME: Someone should check the retail price benchmarks later when we meet next time.

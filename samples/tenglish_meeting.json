@@ -1,0 +1,30 @@
+{
+  "title": "Ignite 2026 Sprint Sync (Tenglish)",
+  "source_type": "text_json",
+  "segments": [
+    {
+      "segment_id": "seg-1",
+      "speaker_label": "Speaker 1",
+      "start_sec": 0.0,
+      "end_sec": 8.5,
+      "text": "Good morning everyone. Revanth, nuvvu API specification docs repu 5 PM ki share cheyyali.",
+      "confidence": 0.96
+    },
+    {
+      "segment_id": "seg-2",
+      "speaker_label": "Speaker 2",
+      "start_sec": 8.6,
+      "end_sec": 15.2,
+      "text": "Sure, nenu repo README and Postman collection tonight lo update chestanu.",
+      "confidence": 0.95
+    },
+    {
+      "segment_id": "seg-3",
+      "speaker_label": "Speaker 1",
+      "start_sec": 15.3,
+      "end_sec": 22.0,
+      "text": "Great, we decided to freeze the v1 backend JSON contract before tomorrow's demo.",
+      "confidence": 0.98
+    }
+  ]
+}

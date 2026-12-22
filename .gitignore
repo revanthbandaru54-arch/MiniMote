@@ -1,0 +1,41 @@
+# Environment & secrets
+.env
+.env.local
+
+# Python virtual environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node & frontend build outputs
+node_modules/
+dist/
+.vite/
+
+# Local databases & runtime logs
+*.db
+*.db-wal
+*.db-shm
+logs/
+*.jsonl
+*.log
+
+# Audio/video files, archives & model weights
+*.wav
+*.mp3
+*.m4a
+*.webm
+*.ogg
+*.mp4
+*.mov
+*.mkv
+*.zip
+*.pt
+*.bin
+*.onnx
+
+# OS files
+.DS_Store
+Thumbs.db
