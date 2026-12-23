@@ -21,6 +21,7 @@ SENSITIVE_KEYS = {
     "api_key",
     "authorization",
     "gemini_api_key",
+    "gemini_spare_api_key",
     "x-gemini-api-key",
     "whisper_api_key",
     "hf_token",

@@ -53,6 +53,7 @@ def is_gemini_configured(api_key: str | None) -> bool:
 @dataclass(frozen=True)
 class Settings:
     gemini_api_key: str
+    gemini_spare_api_key: str
     gemini_configured: bool
     gemini_model: str
     gemini_audio_model: str
@@ -96,9 +97,13 @@ def get_settings() -> Settings:
     default_log_dir = "/tmp/minimote_logs" if is_vercel else "./logs"
 
     gemini_key = _read_env("GEMINI_API_KEY", "").strip()
+    gemini_spare_key = _read_env("GEMINI_SPARE_API_KEY", "").strip()
     return Settings(
         gemini_api_key=gemini_key,
-        gemini_configured=is_gemini_configured(gemini_key),
+        gemini_spare_api_key=gemini_spare_key,
+        gemini_configured=(
+            is_gemini_configured(gemini_key) or is_gemini_configured(gemini_spare_key)
+        ),
         gemini_model=model,
         gemini_audio_model=audio_model,
         gemini_fallback_model=fallback_model,

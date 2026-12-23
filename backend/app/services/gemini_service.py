@@ -68,7 +68,13 @@ def _clean_mime_type(mime_type: str) -> str:
 
 def get_gemini_client(api_key_override: str | None = None) -> genai.Client:
     settings = get_settings()
-    effective_key = (api_key_override or "").strip() or settings.gemini_api_key
+    override = (api_key_override or "").strip()
+    if override:
+        effective_key = override
+    elif is_gemini_configured(settings.gemini_api_key):
+        effective_key = settings.gemini_api_key
+    else:
+        effective_key = settings.gemini_spare_api_key
     if not is_gemini_configured(effective_key):
         raise RuntimeError(
             "GEMINI_API_KEY is not configured (still placeholder). "
@@ -159,6 +165,112 @@ def _should_fallback_model(exc: Exception) -> bool:
     )
 
 
+def _should_fallback_api_key(exc: Exception) -> bool:
+    code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    if code in (401, 403, 429, 500, 502, 503, 504):
+        return True
+    msg = str(exc).lower()
+    if code == 400 and ("api key" in msg or "invalid" in msg):
+        return True
+    return any(
+        tok in msg
+        for tok in (
+            "api key",
+            "api_key",
+            "quota",
+            "rate limit",
+            "resource_exhausted",
+            "permission_denied",
+            "unauthenticated",
+            "unavailable",
+            "deadline_exceeded",
+        )
+    )
+
+
+def _candidate_api_keys(api_key_override: str | None) -> list[str | None]:
+    override = (api_key_override or "").strip()
+    if override:
+        return [override]
+    settings = get_settings()
+    candidates: list[str | None] = []
+    if is_gemini_configured(settings.gemini_api_key):
+        candidates.append(None)
+    if (
+        is_gemini_configured(settings.gemini_spare_api_key)
+        and settings.gemini_spare_api_key != settings.gemini_api_key
+    ):
+        candidates.append(settings.gemini_spare_api_key)
+    if not candidates:
+        candidates.append(None)
+    return candidates
+
+
+def _invoke_with_model_and_key_fallback(
+    invoke_for_client: Callable[[genai.Client, str], Any],
+    *,
+    primary_model: str,
+    fallback_model: str | None,
+    api_key_override: str | None = None,
+    stage: str = "generate",
+) -> tuple[Any, str]:
+    candidates = _candidate_api_keys(api_key_override)
+    last_exc: Exception | None = None
+
+    for idx, key_arg in enumerate(candidates):
+        has_next_key = idx + 1 < len(candidates)
+        client = get_gemini_client(api_key_override=key_arg)
+        active_model = primary_model
+
+        try:
+            response = _with_retry(
+                lambda: invoke_for_client(client, active_model), max_attempts=2
+            )
+            return response, active_model
+        except RuntimeError:
+            raise
+        except Exception as exc:
+            last_exc = exc
+            if (
+                _should_fallback_model(exc)
+                and fallback_model
+                and active_model != fallback_model
+            ):
+                log_app_event(
+                    "gemini_model_fallback",
+                    level=30,
+                    metadata={
+                        "requested_model": active_model,
+                        "fallback_model": fallback_model,
+                        "stage": stage,
+                    },
+                )
+                active_model = fallback_model
+                try:
+                    response = _with_retry(
+                        lambda: invoke_for_client(client, active_model), max_attempts=2
+                    )
+                    return response, active_model
+                except RuntimeError:
+                    raise
+                except Exception as fb_exc:
+                    last_exc = fb_exc
+
+            if has_next_key and last_exc is not None and _should_fallback_api_key(last_exc):
+                log_app_event(
+                    "gemini_api_key_fallback",
+                    level=30,
+                    metadata={"stage": stage, "using_spare_key": True},
+                )
+                continue
+
+            assert last_exc is not None
+            raise RuntimeError(_format_safe_gemini_error(last_exc)) from last_exc
+
+    assert last_exc is not None
+    raise RuntimeError(_format_safe_gemini_error(last_exc)) from last_exc
+
+
 def _is_retryable_error(exc: Exception) -> bool:
     status = getattr(exc, "code", None) or getattr(exc, "status_code", None)
     if status in (404, 504):
@@ -206,12 +318,11 @@ def analyze_transcript_with_gemini(
     settings = get_settings()
     resolved_level = (thinking_level or settings.gemini_thinking_extraction).strip().lower()
     model_name = (model_override or "").strip() or settings.gemini_model
-    client = get_gemini_client(api_key_override=api_key_override)
     prompt = "Transcript:\n" + _format_transcript(segments)
 
     start_time = time.perf_counter()
 
-    def _invoke(target_model: str) -> Any:
+    def _invoke(client: genai.Client, target_model: str) -> Any:
         return client.models.generate_content(
             model=target_model,
             contents=prompt,
@@ -224,34 +335,13 @@ def analyze_transcript_with_gemini(
             ),
         )
 
-    active_model = model_name
-    try:
-        response = _with_retry(lambda: _invoke(active_model), max_attempts=2)
-    except RuntimeError:
-        raise
-    except Exception as exc:
-        if (
-            _should_fallback_model(exc)
-            and settings.gemini_fallback_model
-            and active_model != settings.gemini_fallback_model
-        ):
-            log_app_event(
-                "gemini_model_fallback",
-                level=30,
-                metadata={
-                    "requested_model": active_model,
-                    "fallback_model": settings.gemini_fallback_model,
-                },
-            )
-            active_model = settings.gemini_fallback_model
-            try:
-                response = _with_retry(lambda: _invoke(active_model), max_attempts=2)
-            except RuntimeError:
-                raise
-            except Exception as fb_exc:
-                raise RuntimeError(_format_safe_gemini_error(fb_exc)) from fb_exc
-        else:
-            raise RuntimeError(_format_safe_gemini_error(exc)) from exc
+    response, active_model = _invoke_with_model_and_key_fallback(
+        _invoke,
+        primary_model=model_name,
+        fallback_model=settings.gemini_fallback_model,
+        api_key_override=api_key_override,
+        stage="analyze",
+    )
     latency_ms = int((time.perf_counter() - start_time) * 1000)
     token_usage = _extract_token_usage(response)
 
@@ -280,17 +370,37 @@ def analyze_transcript_with_gemini(
     return parsed, meta
 
 
+def generate_followup_with_gemini(
+    prompt: str,
+    *,
+    api_key_override: str | None = None,
+    model_override: str | None = None,
+) -> str:
+    """Generate a follow-up message with automatic model and spare API key failover."""
+    settings = get_settings()
+    model_name = (model_override or "").strip() or settings.gemini_model
+    response, _ = _invoke_with_model_and_key_fallback(
+        lambda client, target_model: client.models.generate_content(
+            model=target_model, contents=prompt
+        ),
+        primary_model=model_name,
+        fallback_model=settings.gemini_fallback_model,
+        api_key_override=api_key_override,
+        stage="followup",
+    )
+    return (getattr(response, "text", None) or "").strip()
+
+
 def classify_transcript_fast(
     segments: list[TranscriptSegmentIn],
 ) -> GeminiTriageOutput:
     """Fast classification/triage using low thinking level."""
     settings = get_settings()
-    client = get_gemini_client()
     prompt = "Transcript:\n" + _format_transcript(segments)
 
-    response = _with_retry(
-        lambda: client.models.generate_content(
-            model=settings.gemini_model,
+    response, _ = _invoke_with_model_and_key_fallback(
+        lambda client, target_model: client.models.generate_content(
+            model=target_model,
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=TRIAGE_SYSTEM_PROMPT,
@@ -299,7 +409,10 @@ def classify_transcript_fast(
                 temperature=0.0,
                 thinking_config=_build_thinking_config(settings.gemini_thinking_fast),
             ),
-        )
+        ),
+        primary_model=settings.gemini_model,
+        fallback_model=settings.gemini_fallback_model,
+        stage="triage",
     )
     if isinstance(response.parsed, GeminiTriageOutput):
         return response.parsed
@@ -435,13 +548,12 @@ class GeminiInlineAudioProvider(ASRProvider):
         model_override: str | None = None,
     ) -> list[TranscriptSegmentIn]:
         settings = get_settings()
-        client = get_gemini_client(api_key_override=api_key_override)
         model_name = (model_override or "").strip() or settings.gemini_audio_model
         audio_bytes = audio_path.read_bytes()
         clean_mime = _clean_mime_type(mime_type)
         audio_part = types.Part.from_bytes(data=audio_bytes, mime_type=clean_mime)
 
-        def _invoke_audio(target_model: str) -> Any:
+        def _invoke_audio(client: genai.Client, target_model: str) -> Any:
             return client.models.generate_content(
                 model=target_model,
                 contents=[
@@ -457,35 +569,13 @@ class GeminiInlineAudioProvider(ASRProvider):
                 ),
             )
 
-        active_model = model_name
-        try:
-            response = _with_retry(lambda: _invoke_audio(active_model), max_attempts=2)
-        except RuntimeError:
-            raise
-        except Exception as exc:
-            if (
-                _should_fallback_model(exc)
-                and settings.gemini_fallback_model
-                and active_model != settings.gemini_fallback_model
-            ):
-                log_app_event(
-                    "gemini_model_fallback",
-                    level=30,
-                    metadata={
-                        "requested_model": active_model,
-                        "fallback_model": settings.gemini_fallback_model,
-                        "stage": "audio_transcribe",
-                    },
-                )
-                active_model = settings.gemini_fallback_model
-                try:
-                    response = _with_retry(lambda: _invoke_audio(active_model), max_attempts=2)
-                except RuntimeError:
-                    raise
-                except Exception as fb_exc:
-                    raise RuntimeError(_format_safe_gemini_error(fb_exc)) from fb_exc
-            else:
-                raise RuntimeError(_format_safe_gemini_error(exc)) from exc
+        response, _ = _invoke_with_model_and_key_fallback(
+            _invoke_audio,
+            primary_model=model_name,
+            fallback_model=settings.gemini_fallback_model,
+            api_key_override=api_key_override,
+            stage="audio_transcribe",
+        )
 
         parsed_segments: list[TranscriptSegmentIn] = []
         if isinstance(response.parsed, SimpleAudioTranscriptionOutput):

@@ -208,3 +208,93 @@ def test_vercel_env_uses_tmp_defaults(
     settings = config.get_settings()
     assert settings.database_url == "sqlite:////tmp/minimote.db"
     assert settings.log_dir == "/tmp/minimote_logs"
+
+
+def test_spare_key_only_marks_gemini_configured(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "your_gemini_api_key_here")
+    monkeypatch.setenv("GEMINI_SPARE_API_KEY", "valid-spare-key-12345")
+
+    res = client.get("/health")
+    assert res.status_code == 200
+    assert res.json()["gemini_configured"] is True
+
+
+def test_primary_key_429_falls_back_to_spare_key(
+    client: TestClient, ws_headers: dict[str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    from app.schemas import ExtractedTaskSchema, GeminiAnalysisOutput
+    from app.services import gemini_service
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-primary-key-123456")
+    monkeypatch.setenv("GEMINI_SPARE_API_KEY", "fake-spare-key-654321")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash")
+    monkeypatch.setenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+
+    attempted_keys: list[str | None] = []
+
+    class FakeRateLimit(Exception):
+        code = 429
+
+    class FakePrimaryModels:
+        def generate_content(self, *, model, contents, config):
+            raise FakeRateLimit("429 RESOURCE_EXHAUSTED quota exceeded")
+
+    class FakeSpareModels:
+        def generate_content(self, *, model, contents, config):
+            return SimpleNamespace(
+                parsed=GeminiAnalysisOutput(
+                    executive_summary="Spare key handled request.",
+                    decisions=[],
+                    tasks_required=True,
+                    no_tasks_reason=None,
+                    tasks=[
+                        ExtractedTaskSchema(
+                            title="Confirm spare key failover",
+                            owner="Speaker 1",
+                            deadline="Tomorrow",
+                            deadline_confidence="explicit",
+                            source_segment_ids=["seg-1"],
+                            evidence_quote="I will confirm spare key failover tomorrow.",
+                        )
+                    ],
+                ),
+                usage_metadata=None,
+            )
+
+    def fake_get_client(api_key_override=None):
+        attempted_keys.append(api_key_override)
+        if api_key_override is None:
+            return SimpleNamespace(models=FakePrimaryModels())
+        return SimpleNamespace(models=FakeSpareModels())
+
+    monkeypatch.setattr(gemini_service, "get_gemini_client", fake_get_client)
+    monkeypatch.setattr(gemini_service.time, "sleep", lambda _secs: None)
+
+    mtg = client.post(
+        "/api/v1/meetings",
+        headers=ws_headers,
+        json={"title": "Spare Key Failover Test", "consent_confirmed": True},
+    ).json()
+    client.post(
+        f"/api/v1/meetings/{mtg['id']}/transcript",
+        headers=ws_headers,
+        json={
+            "segments": [
+                {
+                    "segment_id": "seg-1",
+                    "speaker_label": "Speaker 1",
+                    "text": "I will confirm spare key failover tomorrow.",
+                }
+            ]
+        },
+    )
+
+    res = client.post(f"/api/v1/meetings/{mtg['id']}/summarize", headers=ws_headers)
+    assert res.status_code == 200
+    assert attempted_keys == [None, "fake-spare-key-654321"]
+    assert res.json()["summary"]["executive_summary"] == "Spare key handled request."
+    assert res.json()["tasks"][0]["grounding_verified"] is True

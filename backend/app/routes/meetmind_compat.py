@@ -374,18 +374,15 @@ def compat_followup(
     ctx: RequestContext = Depends(get_request_context),
 ) -> JSONResponse:
     settings = get_settings()
-    effective_key = (ctx.gemini_api_key_override or "").strip() or settings.gemini_api_key
-    if not is_gemini_configured(effective_key):
+    override = (ctx.gemini_api_key_override or "").strip()
+    configured = is_gemini_configured(override) if override else settings.gemini_configured
+    if not configured:
         return JSONResponse(
             status_code=200,
             content={"message": _build_local_followup(payload.meeting, payload.tone)},
         )
 
     try:
-        client = gemini_service.get_gemini_client(
-            api_key_override=ctx.gemini_api_key_override
-        )
-        model_name = (ctx.gemini_model_override or "").strip() or settings.gemini_model
         prompt = (
             f"Write a {payload.tone} follow-up message in {payload.language} "
             "strictly grounded in this meeting record. Do not invent facts or deadlines.\n"
@@ -394,20 +391,11 @@ def compat_followup(
             f"Decisions: {payload.meeting.get('decisions')}\n"
             f"Tasks: {payload.meeting.get('tasks')}\n"
         )
-        try:
-            response = client.models.generate_content(model=model_name, contents=prompt)
-        except Exception as exc:
-            if (
-                gemini_service._should_fallback_model(exc)
-                and settings.gemini_fallback_model
-                and model_name != settings.gemini_fallback_model
-            ):
-                response = client.models.generate_content(
-                    model=settings.gemini_fallback_model, contents=prompt
-                )
-            else:
-                raise
-        text = (getattr(response, "text", None) or "").strip()
+        text = gemini_service.generate_followup_with_gemini(
+            prompt,
+            api_key_override=ctx.gemini_api_key_override,
+            model_override=ctx.gemini_model_override,
+        )
         if not text:
             text = _build_local_followup(payload.meeting, payload.tone)
         return JSONResponse(status_code=200, content={"message": text})

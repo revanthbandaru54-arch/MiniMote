@@ -33,6 +33,7 @@ def client(
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_path.as_posix()}")
     monkeypatch.setenv("LOG_DIR", str(log_dir))
     monkeypatch.delenv("API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_SPARE_API_KEY", "")
     monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash")
     monkeypatch.setenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
     monkeypatch.setenv("GEMINI_THINKING_EXTRACTION", "medium")
